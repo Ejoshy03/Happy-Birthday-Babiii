@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Check 💙</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ===== LOGIN SCREEN ===== */
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(circle at top, #132c5c 0%, #0a162e 55%, #050b18 100%);
+      color: #e6eeff;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(13, 27, 56, 0.9);
+      border: 1px solid rgba(96, 155, 255, 0.25);
+      border-radius: 16px;
+      padding: 32px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .card.hiding {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+    h1 {
+      font-size: 1.45rem;
+      text-align: center;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #93b4eb;
+      margin-bottom: 24px;
+    }
+    .question {
+      margin-bottom: 22px;
+    }
+    .q-title {
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      color: #c9dcff;
+      font-weight: 500;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .option input[type="radio"] {
+      display: none;
+    }
+    .option label {
+      display: block;
+      padding: 11px 12px;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px solid #264985;
+      background: #081226;
+      color: #d6e4ff;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option label:hover {
+      border-color: #4f90ff;
+      background: #0f2042;
+    }
+    .option input[type="radio"]:checked + label {
+      border-color: #60a5fa;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.3);
+    }
+    button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.99); }
+    .message {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+    .error { color: #ff8a8a; }
+    .success { color: #7ef0b5; }
+
+    /* ===== BLUE TULIPS TRANSITION OVERLAY ===== */
+    .tulip-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at bottom, #0f2b66 0%, #06132d 55%, #020612 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+      overflow: hidden;
+    }
+    .tulip-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .tulip-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bouquet {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      height: 220px;
+      width: 260px;
+      filter: drop-shadow(0 0 22px rgba(59, 130, 246, 0.55));
+    }
+
+    .tulip {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 -8px;
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      opacity: 0;
+    }
+    .tulip-overlay.active .tulip-center {
+      animation: growStem 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+    .tulip-overlay.active .tulip-left {
+      animation: growStemLeft 1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+    }
+    .tulip-overlay.active .tulip-right {
+      animation: growStemRight 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
+    .flower {
+      position: relative;
+      width: 68px;
+      height: 76px;
+      margin-bottom: -6px;
+      transform: scale(0.2);
+      opacity: 0;
+      transform-origin: bottom center;
+    }
+    .tulip-overlay.active .tulip-center .flower {
+      animation: bloom 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.75s forwards;
+    }
+    .tulip-overlay.active .tulip-left .flower {
+      animation: bloom 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.95s forwards;
+    }
+    .tulip-overlay.active .tulip-right .flower {
+      animation: bloom 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 1.05s forwards;
+    }
+
+    .petal {
+      position: absolute;
+      bottom: 0;
+      border-radius: 50% 50% 42% 42% / 75% 75% 25% 25%;
+    }
+    .petal-center {
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 72px;
+      background: linear-gradient(180deg, #93c5fd 0%, #3b82f6 50%, #1d4ed8 100%);
+      z-index: 2;
+      box-shadow: inset 0 -10px 16px rgba(15, 23, 42, 0.35);
+    }
+    .petal-left {
+      left: 2px;
+      width: 36px;
+      height: 62px;
+      background: linear-gradient(160deg, #bfdbfe 0%, #60a5fa 45%, #1e40af 100%);
+      transform: rotate(-18deg);
+      transform-origin: bottom right;
+      z-index: 3;
+    }
+    .petal-right {
+      right: 2px;
+      width: 36px;
+      height: 62px;
+      background: linear-gradient(200deg, #bfdbfe 0%, #60a5fa 45%, #1e40af 100%);
+      transform: rotate(18deg);
+      transform-origin: bottom left;
+      z-index: 3;
+    }
+    .petal-back {
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 64px;
+      background: linear-gradient(180deg, #60a5fa 0%, #1e3a8a 100%);
+      z-index: 1;
+      opacity: 0.9;
+    }
+
+    .stem {
+      position: relative;
+      width: 8px;
+      height: 120px;
+      background: linear-gradient(90deg, #065f46, #10b981, #047857);
+      border-radius: 6px;
+    }
+    .tulip-left .stem,
+    .tulip-right .stem {
+      height: 98px;
+    }
+
+    .leaf {
+      position: absolute;
+      bottom: 24px;
+      width: 34px;
+      height: 60px;
+      background: linear-gradient(145deg, #10b981 0%, #065f46 100%);
+      border-radius: 0 90% 0 90%;
+    }
+    .leaf-left {
+      right: 6px;
+      transform: rotate(-28deg);
+      transform-origin: bottom right;
+    }
+    .leaf-right {
+      left: 6px;
+      border-radius: 90% 0 90% 0;
+      transform: rotate(28deg);
+      transform-origin: bottom left;
+    }
+
+    .tulip-text {
+      margin-top: 26px;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      color: #dbeafe;
+      text-shadow: 0 0 18px rgba(96, 165, 250, 0.85);
+      opacity: 0;
+    }
+    .tulip-overlay.active .tulip-text {
+      animation: fadeText 0.8s ease 1.15s forwards;
+    }
+
+    /* Floating blue petals & sparkles */
+    .floating-petal {
+      position: absolute;
+      bottom: -30px;
+      width: 14px;
+      height: 18px;
+      border-radius: 50% 50% 45% 45% / 75% 75% 25% 25%;
+      background: linear-gradient(180deg, #dbeafe, #60a5fa 60%, #2563eb);
+      opacity: 0;
+      box-shadow: 0 0 10px rgba(96, 165, 250, 0.7);
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes growStem {
+      0% { transform: scaleY(0); opacity: 0; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes growStemLeft {
+      0% { transform: rotate(-18deg) scaleY(0); opacity: 0; }
+      100% { transform: rotate(-18deg) scaleY(1); opacity: 1; }
+    }
+    @keyframes growStemRight {
+      0% { transform: rotate(18deg) scaleY(0); opacity: 0; }
+      100% { transform: rotate(18deg) scaleY(1); opacity: 1; }
+    }
+    @keyframes bloom {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeText {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(-110vh) translateX(var(--drift)) rotate(var(--spin)); opacity: 0; }
+    }
+
+    /* ===== GALLERY SCREEN (HIDDEN UNTIL UNLOCKED) ===== */
+    body.unlocked {
+      display: block;
+      padding: 0;
+      background: #000;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .gallery {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+      height: 100%;
+      padding: 6px;
+      animation: revealGallery 0.9s ease forwards;
+    }
+    body.unlocked .card {
+      display: none;
+    }
+    body.unlocked .gallery {
+      display: grid;
+    }
+    @keyframes revealGallery {
+      from { opacity: 0; transform: scale(1.02); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .portrait {
+      width: 100%;
+      height: 100%;
+      font-family: "Arial Black", "Impact", sans-serif;
+      font-size: 6px;
+      line-height: 4.8px;
+      letter-spacing: -0.3px;
+      word-spacing: -1px;
+      font-weight: 900;
+      text-align: justify;
+      word-break: break-all;
+      overflow: hidden;
+
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+
+      filter: brightness(1.65) contrast(1.2) saturate(1.15);
+    }
+
+    .p1 { background-image: url("download.jpg"); }
+    .p2 { background-image: url("hehe2.jpg"); }
+    .p3 { background-image: url("hehe1.jpg"); }
+
+    /* Mobile layout: stacks the 3 portraits vertically */
+    @media (max-width: 768px) {
+      body.unlocked {
+        height: auto;
+        overflow-y: auto;
+      }
+      .gallery {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .portrait {
+        height: 85vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login Quiz -->
+  <div class="card" id="loginCard">
+    <h1>Quick Check 💙</h1>
+    <p class="subtitle">Choose the right answers to unlock your page</p>
+
+    <form id="quizForm">
+      <div class="question">
+        <div class="q-title">1. What's my baby's favorite flower?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" id="q1a" name="q1" value="roses" required />
+            <label for="q1a">Roses</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q1b" name="q1" value="tulips" />
+            <label for="q1b">Tulips</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q1c" name="q1" value="sunflowers" />
+            <label for="q1c">Sunflowers</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q1d" name="q1" value="lilies" />
+            <label for="q1d">Lilies</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">2. What's the name of my baby's pet cat?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" id="q2a" name="q2" value="muning" required />
+            <label for="q2a">Muning</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q2b" name="q2" value="mingming" />
+            <label for="q2b">Mingming</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q2c" name="q2" value="chuchayy" />
+            <label for="q2c">Chuchayy</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q2d" name="q2" value="brownie" />
+            <label for="q2d">Brownie</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-title">3. When is our anniversary?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" id="q3a" name="q3" value="june 3" required />
+            <label for="q3a">June 3</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q3b" name="q3" value="july 13" />
+            <label for="q3b">July 13</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q3c" name="q3" value="august 3" />
+            <label for="q3c">August 3</label>
+          </div>
+          <div class="option">
+            <input type="radio" id="q3d" name="q3" value="july 3" />
+            <label for="q3d">July 3</label>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit">Unlock</button>
+      <div id="msg" class="message"></div>
+    </form>
+  </div>
+
+  <!-- Blue Tulips Transition Overlay -->
+  <div class="tulip-overlay" id="tulipOverlay">
+    <div class="bouquet">
+      <div class="tulip tulip-left">
+        <div class="flower">
+          <div class="petal petal-back"></div>
+          <div class="petal petal-center"></div>
+          <div class="petal petal-left"></div>
+          <div class="petal petal-right"></div>
+        </div>
+        <div class="stem">
+          <div class="leaf leaf-left"></div>
+        </div>
+      </div>
+
+      <div class="tulip tulip-center">
+        <div class="flower">
+          <div class="petal petal-back"></div>
+          <div class="petal petal-center"></div>
+          <div class="petal petal-left"></div>
+          <div class="petal petal-right"></div>
+        </div>
+        <div class="stem">
+          <div class="leaf leaf-left"></div>
+          <div class="leaf leaf-right"></div>
+        </div>
+      </div>
+
+      <div class="tulip tulip-right">
+        <div class="flower">
+          <div class="petal petal-back"></div>
+          <div class="petal petal-center"></div>
+          <div class="petal petal-left"></div>
+          <div class="petal petal-right"></div>
+        </div>
+        <div class="stem">
+          <div class="leaf leaf-right"></div>
+        </div>
+      </div>
+    </div>
+    <p class="tulip-text">For you, my baby 💙</p>
+  </div>
+
+  <!-- 3-Image Text Portrait Gallery -->
+  <div class="gallery">
+    <div class="portrait p1"></div>
+    <div class="portrait p2"></div>
+    <div class="portrait p3"></div>
+  </div>
+
+  <script>
+    // Pre-fill the "i love you" text in the 3 portraits
+    const text = "i love you ".repeat(15000);
+    document.querySelectorAll(".portrait").forEach(el => {
+      el.textContent = text;
+    });
+
+    // Generate floating blue petals inside the overlay
+    function spawnPetals() {
+      const overlay = document.getElementById("tulipOverlay");
+      for (let i = 0; i < 22; i++) {
+        const p = document.createElement("div");
+        p.className = "floating-petal";
+        p.style.left = `${Math.random() * 100}%`;
+        p.style.width = `${10 + Math.random() * 10}px`;
+        p.style.height = `${14 + Math.random() * 12}px`;
+        p.style.animationDuration = `${2.2 + Math.random() * 1.8}s`;
+        p.style.animationDelay = `${Math.random() * 1.1}s`;
+        p.style.setProperty("--drift", `${(Math.random() - 0.5) * 140}px`);
+        p.style.setProperty("--spin", `${(Math.random() - 0.5) * 360}deg`);
+        overlay.appendChild(p);
+      }
+    }
+
+    // Quiz unlock logic
+    document.getElementById("quizForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const a1 = document.querySelector('input[name="q1"]:checked')?.value;
+      const a2 = document.querySelector('input[name="q2"]:checked')?.value;
+      const a3 = document.querySelector('input[name="q3"]:checked')?.value;
+      const msg = document.getElementById("msg");
+
+      const ok1 = a1 === "tulips";
+      const ok2 = a2 === "chuchayy";
+      const ok3 = a3 === "july 3";
+
+      if (ok1 && ok2 && ok3) {
+        msg.textContent = "All correct! Opening your surprise...";
+        msg.className = "message success";
+
+        const card = document.getElementById("loginCard");
+        const overlay = document.getElementById("tulipOverlay");
+
+        setTimeout(() => {
+          card.classList.add("hiding");
+          overlay.classList.add("active");
+          spawnPetals();
+        }, 350);
+
+        setTimeout(() => {
+          document.body.classList.add("unlocked");
+          document.title = "I Love You Portrait Gallery";
+          overlay.classList.add("fade-out");
+        }, 3000);
+
+        setTimeout(() => {
+          overlay.remove();
+        }, 3600);
+      } else {
+        const wrong = [];
+        if (!ok1) wrong.push("#1");
+        if (!ok2) wrong.push("#2");
+        if (!ok3) wrong.push("#3");
+        msg.textContent = `Check question ${wrong.join(", ")} and try again.`;
+        msg.className = "message error";
+      }
+    });
+  </script>
+</body>
+</html>
